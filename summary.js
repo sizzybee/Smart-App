@@ -8,7 +8,9 @@
 var EMPTY_REASONS = { withheld: "Information Withheld", unavailable: "Unavailable" };
 
 // picked = { allergies: [items], medications: [items], conditions: [items] }
-function buildSummary(record, picked) {
+// extras = { note: "text", changes: ["Added: ..."] }, both optional
+function buildSummary(record, picked, extras) {
+  extras = extras || {};
   var now = new Date().toISOString();
   // Only a name and birth year. No address, phone, or health card number.
   var patient = entry({
@@ -35,7 +37,7 @@ function buildSummary(record, picked) {
     date: now,
     author: [{ display: "Care Circle, a patient-run app" }],
     title: "Patient summary, chosen by the patient",
-    section: sections.map(section)
+    section: wordSections(extras, patientName(record.patient)).concat(sections.map(section))
   });
 
   return {
@@ -61,6 +63,26 @@ function onlyNeededFields(resource, patientUrl) {
   return copy;
 }
 
+// The note and the list of changes are words, not coded records.
+function wordSections(extras, name) {
+  var made = [];
+  if (extras.note) made.push({ title: "Note from " + name, text: words([extras.note]) });
+  if (extras.changes && extras.changes.length) made.push({ title: "What changed", text: words(extras.changes) });
+  return made;
+}
+
+function words(lines) {
+  return { status: "generated", div: '<div xmlns="http://www.w3.org/1999/xhtml"><ul>' + lines.map(function (l) {
+    return "<li>" + l.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }) + "</li>";
+  }).join("") + "</ul></div>" };
+}
+
+// Reads the lines back as plain text, so nothing in them can run as code.
+function linesOf(s) {
+  var page = new DOMParser().parseFromString(s.text.div, "text/html");
+  return Array.from(page.querySelectorAll("li")).map(function (li) { return li.textContent; });
+}
+
 function section(s) {
   var made = { title: s.title, code: { coding: [{ system: "http://loinc.org", code: s.code }] } };
   var lines = s.items.map(function (i) { return i.name; });
@@ -71,9 +93,7 @@ function section(s) {
     made.emptyReason = { coding: [{ system: "http://terminology.hl7.org/CodeSystem/list-empty-reason", code: reason, display: EMPTY_REASONS[reason] }] };
     lines = [reason === "withheld" ? "Not shared." : "Not known. This does not mean none."];
   }
-  made.text = { status: "generated", div: '<div xmlns="http://www.w3.org/1999/xhtml"><ul>' + lines.map(function (l) {
-    return "<li>" + l.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }) + "</li>";
-  }).join("") + "</ul></div>" };
+  made.text = words(lines);
   return made;
 }
 
@@ -96,8 +116,20 @@ function showSummary(bundle, box) {
   add("p", (patient.birthDate ? "Born " + patient.birthDate + ". " : "") + "From the record on " + longDate(composition.date) + ".", box, "quiet");
   add("p", "This is what " + firstName(patient) + " chose to share. It may not be everything.", box, "note");
 
+  if (daysSince(composition.date) > OLD_COPY_DAYS) {
+    add("p", "This copy is " + daysSince(composition.date) + " days old. Check with " + firstName(patient) + " before relying on it.", box, "note old");
+  }
+
   composition.section.forEach(function (s) {
-    var kind = s.code.coding[0].code;
+    var kind = s.code ? s.code.coding[0].code : "";
+    if (!kind) {
+      var isNote = s.title !== "What changed", block = add("div", "", box, isNote ? "from" : "changed");
+      add("h3", isNote ? "A note from " + firstName(patient) : "What changed on " + longDate(composition.date), block);
+      if (isNote) { add("p", linesOf(s).join(" "), block); return; }
+      var changedList = add("ul", "", block);
+      linesOf(s).forEach(function (l) { add("li", l, changedList); });
+      return;
+    }
     var title = { "10160-0": "Medicines", "48765-2": "Allergies", "11450-4": "Health conditions" }[kind] || s.title;
     add("h3", title);
     if (!s.entry) {
@@ -121,6 +153,10 @@ function showSummary(bundle, box) {
     if (kind === "10160-0") add("p", "On file does not always mean taken today. Medicines without a note can still matter.", box, "quiet");
   });
 }
+
+// A long link can outlive the facts in it, so old copies say so.
+var OLD_COPY_DAYS = 30;
+function daysSince(date) { return Math.floor((new Date() - new Date(date)) / 86400000); }
 
 function firstName(patient) { return patientName(patient).split(" ")[0]; }
 function longDate(date) { return new Date(date).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }); }

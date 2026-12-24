@@ -11,13 +11,8 @@ var JOSE = "https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm";
 
 // until = Date. code = the four digits the patient tells the helper.
 async function createHealthLink(summary, until, code) {
-  var jose = await import(JOSE);
   var exp = Math.floor(until.getTime() / 1000);
   var key = crypto.getRandomValues(new Uint8Array(32)); // 256 bits
-
-  var encrypted = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(summary)))
-    .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
-    .encrypt(key);
 
   // The host enforces both the end date and the code.
   var created = await fetch(LINK_HOST, {
@@ -26,22 +21,29 @@ async function createHealthLink(summary, until, code) {
   });
   if (!created.ok) throw new Error("The link host refused the request (" + created.status + ").");
   var link = await created.json();
+  var made = { id: link.id, offToken: link.managementToken, key: base64url(key) };
+  await uploadSummary(made, summary);
 
+  // Flag P tells any reader to ask for a passcode.
+  var payload = { url: LINK_HOST + "/" + made.id, flag: "P", key: made.key, exp: exp, label: "Shared health summary" };
+  var shlink = "shlink:/" + base64url(new TextEncoder().encode(JSON.stringify(payload)));
+  made.url = new URL("view.html#" + shlink, location.href).href;
+  return made;
+}
+
+// Encrypts a summary and adds it to a link. Used for the first copy and for
+// updates, so a helper keeps the same link and code after an update.
+async function uploadSummary(link, summary) {
+  var jose = await import(JOSE);
+  var encrypted = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(summary)))
+    .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+    .encrypt(fromBase64url(link.key));
   var uploaded = await fetch(LINK_HOST + "/" + link.id + "/file", {
     method: "POST",
-    headers: { "content-type": "application/fhir+json", authorization: "Bearer " + link.managementToken },
+    headers: { "content-type": "application/fhir+json", authorization: "Bearer " + link.offToken },
     body: encrypted
   });
   if (!uploaded.ok) throw new Error("The encrypted summary did not upload (" + uploaded.status + ").");
-
-  // Flag P tells any reader to ask for a passcode.
-  var payload = { url: LINK_HOST + "/" + link.id, flag: "P", key: base64url(key), exp: exp, label: "Shared health summary" };
-  var shlink = "shlink:/" + base64url(new TextEncoder().encode(JSON.stringify(payload)));
-  return {
-    id: link.id,
-    offToken: link.managementToken, // Can turn the link off. Cannot read it.
-    url: new URL("view.html#" + shlink, location.href).href
-  };
 }
 
 // Opens a link for a helper. Throws an Error with a "kind" the page explains.
@@ -60,12 +62,17 @@ async function openHealthLink(address, code) {
   if (answer.status === 404) throw problem("ended");
   if (!answer.ok) throw problem("host");
 
-  var file = ((await answer.json()).files || [])[0];
-  if (!file) throw problem("ended");
-  var encrypted = file.embedded || await (await fetch(file.location)).text();
+  var files = (await answer.json()).files || [];
+  if (!files.length) throw problem("ended");
   var jose = await import(JOSE);
-  var opened = await jose.compactDecrypt(encrypted, fromBase64url(payload.key));
-  return { summary: JSON.parse(new TextDecoder().decode(opened.plaintext)), until: payload.exp ? new Date(payload.exp * 1000) : null };
+  var summaries = await Promise.all(files.map(async function (file) {
+    var encrypted = file.embedded || await (await fetch(file.location)).text();
+    var opened = await jose.compactDecrypt(encrypted, fromBase64url(payload.key));
+    return JSON.parse(new TextDecoder().decode(opened.plaintext));
+  }));
+  // Each update adds a file, so show the newest.
+  summaries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+  return { summary: summaries[0], until: payload.exp ? new Date(payload.exp * 1000) : null };
 }
 
 function problem(kind) { var e = new Error(kind); e.kind = kind; return e; }

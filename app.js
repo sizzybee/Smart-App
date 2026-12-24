@@ -117,9 +117,21 @@ function drawPreview() {
   el("preview-title").textContent = "What " + who + " will see";
   el("share").textContent = "Share with " + (helperName() || "them");
   el("allergy-warning").hidden = picked().allergies.length === record.allergies.current.length;
-  showSummary(buildSummary(record, picked()), el("preview"));
+  var extras = { note: note() };
+  if (replacing) {
+    var diff = compare(replacing, picked()), same = keepsLink(diff);
+    if (same) extras.changes = changeLines(diff);
+    el("status").className = "";
+    el("status").textContent = same ? replacing.name + " keeps the same link and code."
+      : replacing.name + " will need a new link and code. The old link will stop working.";
+  }
+  showSummary(buildSummary(record, picked(), extras), el("preview"));
 }
+function note() { return el("note").value.trim(); }
+el("note").addEventListener("input", drawPreview);
 el("name").addEventListener("input", drawPreview);
+el("days").addEventListener("change", function () { showLongNote(); drawPreview(); });
+function showLongNote() { el("long-note").hidden = Number(el("days").value) <= 30; }
 
 // SHARING
 el("form").addEventListener("submit", async function (event) {
@@ -131,20 +143,26 @@ el("form").addEventListener("submit", async function (event) {
 
   el("share").disabled = true; el("status").className = ""; el("status").textContent = "Locking your information and making the link…";
   try {
-    var until = new Date(); until.setDate(until.getDate() + Number(el("days").value));
-    var code = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 10000).slice(1); // 0000 to 9999
-    var link = await createHealthLink(buildSummary(record, chosen), until, code);
-    var person = {
-      name: helperName(), role: role().id, id: link.id, offToken: link.offToken, until: until.toISOString(),
-      shares: LISTS.map(function (l) { return [chosen[l[0]].length, record[l[0]].current.length]; }),
-      ticked: Object.keys(ticked).filter(function (k) { return ticked[k]; })
-    };
-    // The new link works before the old one is turned off.
-    var old = replacing, people = readCircle().concat(person);
-    saveCircle(people);
-    showNewLink(person, link.url, code);
-    if (old) await turnOff(old);
-    resetForm();
+    var diff = replacing ? compare(replacing, chosen) : null;
+    if (replacing && keepsLink(diff)) {
+      await sendUpdate(replacing, chosen, note(), changeLines(diff));
+      resetForm();
+      el("update-status").scrollIntoView({ block: "center" });
+    } else {
+      var until = new Date();
+      if (el("days").value === "keep") until = new Date(replacing.until);
+      else until.setDate(until.getDate() + Number(el("days").value));
+      var code = String(10000 + crypto.getRandomValues(new Uint32Array(1))[0] % 10000).slice(1); // 0000 to 9999
+      var link = await createHealthLink(buildSummary(record, chosen, { note: note() }), until, code);
+      var person = { name: helperName(), role: role().id, id: link.id, offToken: link.offToken, key: link.key, until: until.toISOString() };
+      remember(person, chosen, note());
+      // The new link works before the old one is turned off.
+      var old = replacing;
+      saveCircle(readCircle().concat(person));
+      showNewLink(person, link.url, code);
+      if (old) await turnOff(old);
+      resetForm();
+    }
     el("status").textContent = "";
   } catch (error) {
     el("status").className = "error"; el("status").textContent = "Something went wrong. " + (error.message || error);
@@ -176,16 +194,163 @@ el("send").addEventListener("click", async function () {
 
 function resetForm() {
   replacing = null; el("name").value = ""; el("cancel").hidden = true; el("form-title").textContent = "Add someone";
-  document.querySelector("#roles input").checked = true; el("days").value = "30"; useRole();
+  document.querySelector("#roles input").checked = true; el("note").value = ""; el("keep-days").hidden = el("keep-days").disabled = true; el("days").value = "30"; el("status").textContent = ""; showLongNote(); useRole();
 }
 el("cancel").addEventListener("click", function () { resetForm(); el("status").textContent = ""; });
 
+// WHAT CHANGED SINCE EACH PERSON'S COPY
+// The app remembers the record as it was when each copy was shared, then
+// compares it with the record now. Helpers are not told until the patient
+// chooses to share the change.
+
+function remember(person, chosen, noteText) {
+  person.made = new Date().toISOString();
+  person.note = noteText;
+  person.known = {}; person.shares = [];
+  delete person.leftAlone;
+  LISTS.forEach(function (l) {
+    person.known[l[0]] = record[l[0]].current.map(function (i) {
+      return { id: i.id, name: i.name, high: !!i.high, shared: chosen[l[0]].indexOf(i) !== -1 };
+    });
+    person.shares.push([chosen[l[0]].length, record[l[0]].current.length]);
+  });
+}
+
+// The remembered version of an item: the same name, or the same record number.
+function findKnown(known, item) {
+  return known.filter(function (k) { return k.name.toLowerCase() === item.name.toLowerCase(); })[0]
+    || known.filter(function (k) { return k.id === item.id; })[0];
+}
+
+// Compares a person's last copy with what the patient wants them to have now.
+function compare(person, chosen) {
+  var diff = { added: [], changed: [], ended: [], takenAway: [] };
+  if (!person.known) { diff.takenAway.push("unknown"); return diff; } // Shared before this feature existed
+  LISTS.forEach(function (l) {
+    var known = person.known[l[0]], current = record[l[0]].current;
+    chosen[l[0]].forEach(function (item) {
+      var before = findKnown(known, item);
+      if (!before || !before.shared) diff.added.push(item);
+      else if (before.name !== item.name || before.high !== !!item.high) diff.changed.push({ item: item, before: before });
+    });
+    known.filter(function (k) { return k.shared; }).forEach(function (k) {
+      var still = current.filter(function (i) { return findKnown(known, i) === k; })[0];
+      if (!still) diff.ended.push(k);
+      else if (chosen[l[0]].indexOf(still) === -1) diff.takenAway.push(k);
+    });
+  });
+  return diff;
+}
+
+// Earlier copies stay on the host until the link is turned off. So when the
+// patient takes something away, that person needs a new link instead.
+function keepsLink(diff) { return !diff.takenAway.length && !!replacing.key && el("days").value === "keep"; }
+
+function changeLines(diff) {
+  return diff.added.map(function (i) { return "Added: " + i.name; })
+    .concat(diff.changed.map(function (c) {
+      return c.before.name !== c.item.name ? "Changed: " + c.before.name + " is now " + c.item.name
+        : "Changed: " + c.item.name + (c.item.high ? " is now marked high risk" : " is no longer marked high risk");
+    }))
+    .concat(diff.ended.map(function (k) { return "No longer on the current list: " + k.name; }));
+}
+
+// What is new for one person: items the patient has not decided about yet, and
+// information in their copy that is now out of date.
+function whatIsNew(person) {
+  var news = { undecided: [], stale: [], chosen: {} };
+  if (!person.known || hasEnded(person)) return news;
+  LISTS.forEach(function (l) {
+    news.chosen[l[0]] = record[l[0]].current.filter(function (item) {
+      var before = findKnown(person.known[l[0]], item);
+      if (!before) news.undecided.push({ list: l[0], item: item });
+      return before && before.shared;
+    });
+  });
+  news.stale = changeLines(compare(person, news.chosen));
+  return news;
+}
+
+// If part of the record did not load, missing items could look "stopped".
+function recordIsComplete() {
+  return LISTS.every(function (l) { return record[l[0]].state === "ok" && !record[l[0]].more; });
+}
+
+function showChanges() {
+  var box = el("updates"); box.textContent = "";
+  if (recordIsComplete()) readCircle().forEach(function (person) {
+    var news = whatIsNew(person);
+    if (!news.undecided.length && (!news.stale.length || person.leftAlone === news.stale.join())) return;
+    var card = document.createElement("div"), title = document.createElement("h3"); card.className = "update";
+    title.textContent = person.name; card.appendChild(title);
+    if (news.stale.length) {
+      var p = document.createElement("p"), list = document.createElement("ul");
+      p.textContent = "Their copy is out of date. An update will fix this:";
+      news.stale.forEach(function (line) { var li = document.createElement("li"); li.textContent = line; list.appendChild(li); });
+      card.append(p, list);
+    }
+    if (news.undecided.length) {
+      var ask = document.createElement("p"); ask.textContent = "New in your record. Tick anything " + person.name + " should see:"; card.appendChild(ask);
+      news.undecided.forEach(function (n) {
+        card.appendChild(choice("checkbox", n.item.name, n.item.group ? n.item.group.label : n.item.high ? "High risk" : "", false, function (on) { n.share = on; check(); }));
+      });
+    }
+    var buttons = document.createElement("div"), send = document.createElement("button"), leave = document.createElement("button");
+    buttons.className = "actions"; send.type = leave.type = "button"; leave.className = "plain";
+    send.textContent = "Update " + person.name + "’s copy"; leave.textContent = "Leave it as it is";
+    function check() { send.disabled = !news.stale.length && !news.undecided.some(function (n) { return n.share; }); }
+    check();
+    send.addEventListener("click", async function () {
+      send.disabled = leave.disabled = true;
+      news.undecided.forEach(function (n) { if (n.share) news.chosen[n.list].push(n.item); });
+      try { await sendUpdate(person, news.chosen, person.note, changeLines(compare(person, news.chosen))); }
+      catch (error) { showUpdateStatus("The update was not sent. " + (error.message || error), true); }
+      showCircle();
+    });
+    leave.addEventListener("click", function () {
+      // Records the decision, so the patient is not asked about it again.
+      news.undecided.forEach(function (n) { person.known[n.list].push({ id: n.item.id, name: n.item.name, high: !!n.item.high, shared: false }); });
+      person.leftAlone = news.stale.join();
+      savePerson(person); showUpdateStatus("Nothing was shared with " + person.name + "."); showCircle();
+    });
+    buttons.append(send, leave); card.appendChild(buttons); box.appendChild(card);
+  });
+  el("changes").hidden = !box.children.length;
+}
+
+async function sendUpdate(person, chosen, noteText, changes) {
+  await uploadSummary(person, buildSummary(record, chosen, { note: noteText, changes: changes }));
+  remember(person, chosen, noteText);
+  savePerson(person);
+  showUpdateStatus(person.name + "’s copy is updated. They will see it the next time they open their link, with the same code.");
+  el("tell").textContent = "Tell " + person.name; el("tell").hidden = false;
+}
+
+function showUpdateStatus(text, isError) {
+  el("update-status").className = isError ? "error" : "note"; el("update-status").textContent = text; el("tell").hidden = true;
+}
+
+// Says there is an update, but never what it is.
+el("tell").addEventListener("click", async function () {
+  var text = "I updated the health information I share with you. Open the same link and use the same code. " + firstName(record.patient);
+  if (navigator.share) { try { await navigator.share({ text: text }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(text); el("update-status").textContent = "Message copied. Paste it into a text or email."; } catch (e) {}
+});
+
 // THE CIRCLE
-// Saved only in this browser: names, dates, and the tokens that turn links off.
-// The codes and the keys that open summaries are never saved.
+// Saved only in this browser: each helper's name, note, and end date, what was
+// in the record when it was shared, and the keys that update or turn off a link.
+// The 4-digit codes are never saved.
 function circleKey() { return "care-circle/" + record.patient.id; }
 function readCircle() { try { return JSON.parse(localStorage.getItem(circleKey())) || []; } catch (e) { return []; } }
+function savePerson(person) { saveCircle(readCircle().map(function (p) { return p.id === person.id ? person : p; })); }
 function saveCircle(people) { try { localStorage.setItem(circleKey(), JSON.stringify(people)); } catch (e) {} }
+function copyAge(person) {
+  if (hasEnded(person)) return "";
+  if (!person.known) return " Shared before change alerts. Choose Change to share a new copy.";
+  if (recordIsComplete() && whatIsNew(person).stale.length) return " Their copy is out of date.";
+  return daysSince(person.made) > OLD_COPY_DAYS ? " Last updated " + longDate(person.made) + "." : "";
+}
 function hasEnded(person) { return new Date(person.until) < new Date(); }
 
 async function turnOff(person) {
@@ -212,13 +377,14 @@ function showCircle() {
     ? joinWords(active.map(function (p) { return p.name; })) + (active.length === 1 ? " can" : " can each") + " see what you chose. People closer to the middle see more."
     : "Nobody can see your information yet.";
   drawRings(el("rings"), firstName(record.patient), active);
+  showChanges();
   el("people-section").hidden = !people.length && !el("people-status").textContent;
   el("people").textContent = "";
   people.forEach(function (person) {
     var li = document.createElement("li"), text = document.createElement("div"), buttons = document.createElement("div");
     var name = document.createElement("strong"), what = document.createElement("p"), when = document.createElement("p");
     name.textContent = person.name; what.textContent = sharedWords(person);
-    when.className = "quiet"; when.textContent = hasEnded(person) ? "Ended " + longDate(person.until) : "Until " + longDate(person.until);
+    when.className = "quiet"; when.textContent = hasEnded(person) ? "Ended " + longDate(person.until) : "Until " + longDate(person.until) + "." + copyAge(person);
     text.append(name, what, when); buttons.className = "actions";
     var change = document.createElement("button"); change.type = "button"; change.className = "plain";
     change.textContent = hasEnded(person) ? "Share again" : "Change"; change.setAttribute("aria-label", change.textContent + " " + person.name);
@@ -241,11 +407,19 @@ function showCircle() {
 
 function startChange(person) {
   replacing = person;
-  el("name").value = person.name; el("cancel").hidden = false; el("form-title").textContent = "Change what " + person.name + " sees";
+  el("name").value = person.name; el("note").value = person.note || "";
+  el("cancel").hidden = false; el("form-title").textContent = "Change what " + person.name + " sees";
   document.querySelector('#roles input[value="' + person.role + '"]').checked = true;
-  Object.keys(ticked).forEach(function (k) { ticked[k] = person.ticked.indexOf(k) !== -1; });
-  drawLists();
-  el("status").className = ""; el("status").textContent = "Their old link stops working when you share. They will need the new link and code.";
+  LISTS.forEach(function (l) {
+    record[l[0]].current.forEach(function (item) {
+      var before = person.known && findKnown(person.known[l[0]], item);
+      ticked[l[0] + "/" + item.id] = !!(before && before.shared);
+    });
+  });
+  if (!person.known) useRole();
+  if (person.key && !hasEnded(person)) { el("keep-days").hidden = el("keep-days").disabled = false; el("days").value = "keep"; }
+  else el("days").value = "30";
+  showLongNote(); drawLists();
   el("add").scrollIntoView({ block: "start" });
 }
 

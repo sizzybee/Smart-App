@@ -17,6 +17,8 @@ A patient-facing SMART on FHIR app that lets an older adult share different part
 5. Write down the 4-digit code, then scan the QR code with a phone or click **See it as they will**. Enter the code to open the summary.
 6. Under **Who can see your information**, click **Turn off**. The link stops working.
 
+**To see change alerts:** share with one or two people first. Then send `test-data/after-doctor-visit.json` the same way as below, and sign in as Rosa again in the same browser. The app shows that a dose changed, one medicine stopped, and one is new. Sending `test-data/demo-patient.json` puts her record back.
+
 Please do not enter a wrong code five times. The published code for the shared demo host suggests that this could turn off other people's links as well.
 
 **If Rosa is missing:** the sandbox is public, so records can be changed or removed. Click **Choose another patient**, or restore Rosa by sending `test-data/demo-patient.json` as a `POST` to `https://r4.smarthealthit.org` with the header `Content-Type: application/fhir+json`.
@@ -27,13 +29,15 @@ Please do not enter a wrong code five times. The published code for the shared d
 
 **Problem:** many older adults share their patient portal password with a helper. In [one interview study](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6240158/), patients who did this were not aware of everything their caregivers could then see. A neighbour who checks in does not need the same information as a daughter.
 
-**What the user can do:** choose what each helper sees, preview it, share it for a set time, change it, and turn it off.
+**What the user can do:** choose what each helper sees, preview it, add a personal note, share it for a set time, and turn it off. When the record changes, the app tells the patient privately, and they choose who gets an update.
 
 **What changed from the starter app:**
 
 - One summary for everyone became a separate, limited summary for each helper.
 - Each link needs a 4-digit code and has an end date.
 - The patient can change or turn off each person's access.
+- The app compares each shared copy with the current record and shows the patient what is out of date. Helpers are not told until the patient sends an update.
+- The patient can write each helper a private note.
 - Helpers get their own plain-language page, designed for large, readable text.
 - Failed, refused, withheld, and empty information are shown differently. In the starter app, a failed search appeared as "None recorded".
 - Stopped, inactive, and resolved records are left out.
@@ -98,14 +102,16 @@ The patient is told if information fails to load, if a permission was not given,
 
 **Privacy:** each shared file holds only the chosen items, the patient's name, and their birth year. Fields such as the reason for a prescription are removed, since they could reveal a condition the patient chose to hide.
 
-**Secret protection:** the repository has no passwords, tokens, or client secrets. The access token stays in the browser tab's session storage, and signing out clears it. The browser that made a link keeps the helper's name and a token that can turn the link off. The 4-digit code and the encryption key are not saved.
+**Secret protection:** the repository has no passwords, tokens, or client secrets. The access token stays in the browser tab's session storage, and signing out clears it. To find changes and send updates, the browser that made a link keeps the helper's name, note, and end date, the item names from the record when it was shared, the encryption key, and a token that can update or turn off the link. This stays on the patient's device, but anyone who can use that browser could reach it. The 4-digit code is never saved.
 
 **Limitations:**
 
-- A shared summary is a snapshot. It does not update when the record changes, so the patient needs to share again.
+- A shared summary is a snapshot. The patient sees that it is out of date only when they sign in, and it changes only when they send an update. A copy more than 30 days old asks the helper to check with the patient.
+- Changes are found by comparing names and record numbers, so a spelling change can look like one medicine stopping and another starting.
+- After an update, earlier encrypted copies stay on the host until the link ends or is turned off. For this reason, taking something away from a helper always makes a new link and turns off the old one.
 - Turning off a link stops it from being opened again. It cannot erase a page that is already open, a screenshot, or something a helper remembers.
 - A medicine can hint at a hidden condition (e.g., insulin and diabetes).
-- Links can only be turned off from the browser that made them. Otherwise, they end on their end date.
+- Links can only be updated or turned off from the browser that made them. Otherwise, they end on their end date.
 - A 4-digit code relies on the host limiting wrong guesses. The summaries are on a public demo host, which is not suitable for real data.
 - Medicine notes are matched by name and have not been reviewed by a clinician.
 - The app has not been tested with older adults, and the summary has not been formally validated against the IPS profiles.
@@ -118,9 +124,9 @@ The patient is told if information fails to load, if a permission was not given,
 
 **How it reduces repeated entry:** a daughter at an appointment or a new home care worker can open the current list, so nobody has to rewrite or recite it.
 
-**What works now:** making, scanning, opening, changing, expiring, and turning off a link.
+**What works now:** making, scanning, opening, updating, changing, expiring, and turning off a link.
 
-**Planned:** summaries that update on their own, a record of who opened each link, and testing with older adults and caregivers.
+**Planned:** a record of who opened each link, and testing with older adults and caregivers.
 
 ## Files
 
@@ -135,5 +141,6 @@ The patient is told if information fails to load, if a permission was not given,
 | `medication-groups.js` | Medicines worth knowing about, and their sources |
 | `launch/launch.html` | Chooses another sandbox patient |
 | `test-data/demo-patient.json` | The fictional demo patient |
+| `test-data/after-doctor-visit.json` | Changes three of her medicines, to show change alerts |
 
 Built from the [Break the Code starter app](https://github.com/samoanGuy7/Smart-App), with AI assistance.

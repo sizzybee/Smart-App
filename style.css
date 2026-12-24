@@ -25,6 +25,17 @@ button:disabled { opacity: 0.55; cursor: wait; }
 :focus-visible { outline: 4px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 .quiet { color: var(--quiet); font-size: 1.05rem; }
 .note { background: var(--sky); padding: 0.8rem 1rem; }
+.from, .changed { border-left: 6px solid var(--blue); padding: 0.2rem 0 0.2rem 1rem; margin: 1.2rem 0; }
+.changed { border-color: var(--sun); }
+.from h3, .changed h3 { margin-top: 0; }
+.from p, .changed ul { margin: 0; }
+.changed ul { padding-left: 1.2rem; }
+.update { border: 3px solid var(--ink); border-radius: 1.2rem; padding: 1.2rem 1.5rem; margin: 0 0 1rem; }
+.update h3 { margin-top: 0; }
+.update .actions { margin-top: 1rem; }
+.update ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+textarea { font: inherit; width: 100%; min-height: 6rem; padding: 0.7rem 0.8rem; border: 2px solid var(--ink); border-radius: 0.5rem; color: var(--ink); margin: 0.3rem 0 0.3rem; }
+.old { background: #fff; border: 3px solid var(--red); font-weight: 700; }
 .error { color: var(--red); font-weight: 700; }
 .rings { width: 100%; max-width: 26rem; justify-self: center; display: block; }
 .rings text { font-family: inherit; fill: var(--ink); text-anchor: middle; }
