@@ -1,10 +1,8 @@
-# Rescue Card
+# Care Circle
 
-A patient-facing SMART on FHIR app that turns a health record into an emergency card for a phone's lock screen.
+A patient-facing SMART on FHIR app that lets an older adult share different parts of their health record with different helpers, and turn off each person's access at any time.
 
-Cars carry a standard rescue sheet, so crews know what matters before they start cutting. Rescue Card applies the same idea to an older adult who takes many medications: the lock screen shows a few plain alerts (e.g., "Blood thinner"), and a QR code opens the full summary.
-
-**Student prototype with fictional patients only. Do not use it with real health information or in a real emergency.**
+**Student prototype with fictional patients only. Do not use it with real health information.**
 
 - **App:** https://sizzybee.github.io/Smart-App/
 - **Sandbox:** SMART Health IT, FHIR R4 (`https://launch.smarthealthit.org`)
@@ -13,53 +11,45 @@ Cars carry a standard rescue sheet, so crews know what matters before they start
 ## Launch instructions
 
 1. Open https://sizzybee.github.io/Smart-App/
-2. Click **Sign in as the demo patient**. There are no settings or passwords to enter.
-3. On the sandbox page, click **Approve**.
-4. You should see "Choose what your lock screen shows" and a card for Rosa Testwell, who has 12 active prescriptions.
-5. Click **Make my card**, then scan the QR code with another phone. An International Patient Summary opens.
-6. Click **Turn off my QR code**, then scan again. The summary no longer opens.
+2. Click **Sign in as Rosa, the demo patient**. There are no settings or passwords to enter.
+3. On the sandbox page, click **Approve**. You should see "Rosa's care circle".
+4. Under **Add someone**, type a name, choose who they are, and click **Share**.
+5. Write down the 4-digit code, then scan the QR code with a phone or click **See it as they will**. Enter the code to open the summary.
+6. Under **Who can see your information**, click **Turn off**. The link stops working.
 
-**If the demo patient is missing:** the sandbox is public, so records can be changed or removed. Click **Choose another sandbox patient**, or restore Rosa by sending `test-data/demo-patient.json` as a `POST` to `https://r4.smarthealthit.org` with the header `Content-Type: application/fhir+json`.
+Please do not enter a wrong code five times. The published code for the shared demo host suggests that this could turn off other people's links as well.
+
+**If Rosa is missing:** the sandbox is public, so records can be changed or removed. Click **Choose another patient**, or restore Rosa by sending `test-data/demo-patient.json` as a `POST` to `https://r4.smarthealthit.org` with the header `Content-Type: application/fhir+json`.
 
 ## Requirement 1: Working app and clear purpose
 
-**Who it is for:** older adults who take many medications.
+**Who it is for:** older adults with several health conditions who get help from more than one person.
 
-**Problem:** in an emergency, a patient may not be able to list their medications, and a responder cannot read 12 drug names on a lock screen.
+**Problem:** many older adults share their patient portal password with a helper. In [one interview study](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6240158/), patients who did this were not aware of everything their caregivers could then see. A neighbour who checks in does not need the same information as a daughter.
 
-**What the user can do:** choose what the card shows, make a lock screen image, share a full summary by QR code, and turn that QR code off if the phone is lost.
+**What the user can do:** choose what each helper sees, preview it, share it for a set time, change it, and turn it off.
 
 **What changed from the starter app:**
 
-- Medications are grouped into four sourced emergency alerts.
-- The app draws a lock screen image sized for the patient's iPhone.
-- Each card has a best-before date, and its QR code expires with it.
-- The patient can turn off a QR code from the app or from a separate turn-off link.
-- Failed, refused, and empty results are shown differently. In the starter app, a failed search appeared as "None recorded".
-- Stopped, inactive, and resolved records are left off the card.
-- The app requests fewer permissions.
+- One summary for everyone became a separate, limited summary for each helper.
+- Each link needs a 4-digit code and has an end date.
+- The patient can change or turn off each person's access.
+- Helpers get their own plain-language page, designed for large, readable text.
+- Failed, refused, withheld, and empty information are shown differently. In the starter app, a failed search appeared as "None recorded".
+- Stopped, inactive, and resolved records are left out.
 
 ## Requirement 2: FHIR data retrieval and use
 
 | Resource | Request | Use |
 | --- | --- | --- |
-| Patient | `GET Patient/{id}` | Name, birth year, and gender |
-| AllergyIntolerance | `GET AllergyIntolerance?patient={id}` | Allergy alert, sorted by `criticality` |
-| MedicationRequest | `GET MedicationRequest?patient={id}` | Medication alerts and prescription count |
-| Condition | `GET Condition?patient={id}` | Conditions the patient chooses to show |
+| Patient | `GET Patient/{id}` | Name and birth year |
+| MedicationRequest | `GET MedicationRequest?patient={id}` | Medicines to share |
+| AllergyIntolerance | `GET AllergyIntolerance?patient={id}` | Allergies to share, with `criticality` |
+| Condition | `GET Condition?patient={id}` | Health conditions to share |
 
-The code is in `record.js`. The patient ID comes from the sign-in response, not from the code. Each allergy, medication, and condition refers back to that Patient through its `patient` or `subject` reference.
+The code is in `record.js`. The patient ID comes from the sign-in response, not from the code. Each record refers back to that Patient through its `patient` or `subject` reference.
 
-### Medication alert groups
-
-| Alert | Why it is included | Source |
-| --- | --- | --- |
-| Blood thinner | Anticoagulant use is a risk criterion when injured patients are triaged | [National Guideline for the Field Triage of Injured Patients, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC9323557) |
-| Low blood sugar risk | Insulin and oral diabetes medicines are a leading cause of emergency hospital stays from medicines in older adults | [JAMA Internal Medicine commentary](https://pmc.ncbi.nlm.nih.gov/articles/PMC4428672) |
-| Steroid medicine | People on long-term steroids can be at risk of adrenal crisis | [Clinical Medicine, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7385786) |
-| Antiplatelet medicine | Raises the risk of serious bleeding in older adults, even after minor injury | [South East Scotland Major Trauma Guidelines](https://rightdecisions.scot.nhs.uk/south-east-scotland-major-trauma-guidelines/reception-resuscitation/silver-trauma) |
-
-Beta blockers were considered and left out, since [one study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4231268) questioned the common belief that they hide signs of shock in older trauma patients.
+A few medicines are marked with a plain note, such as "Blood thinner". The groups and their sources are in `medication-groups.js`.
 
 ## Requirement 3: SMART workflow and settings
 
@@ -75,10 +65,10 @@ The app uses the [fhirclient](https://github.com/smart-on-fhir/client-js) librar
 | Scope | Why it is needed |
 | --- | --- |
 | `launch/patient` | Tells the app which patient the sign-in is for |
-| `patient/Patient.read` | Identity on the card |
-| `patient/AllergyIntolerance.read` | Allergy alert |
-| `patient/MedicationRequest.read` | Medication alerts |
-| `patient/Condition.read` | Conditions |
+| `patient/Patient.read` | Name and birth year |
+| `patient/MedicationRequest.read` | Medicines |
+| `patient/AllergyIntolerance.read` | Allergies |
+| `patient/Condition.read` | Health conditions |
 
 The app never asks to change a record. Granted scopes can differ from requested ones, so `record.js` checks them before each search.
 
@@ -89,57 +79,60 @@ The app never asks to change a record. Granted scopes can differ from requested 
 3. `FHIR.oauth2.ready()` exchanges the code and the PKCE verifier for an access token. The response also identifies the patient.
 4. Each FHIR request carries the access token.
 
+Only the patient signs in. Helpers never receive the access token or a way into the hospital record.
+
 ## Requirement 4: Accurate and understandable information
 
-| Situation | What the card says |
+| Situation | What the helper sees |
 | --- | --- |
-| Nothing recorded | "Allergies unknown. Nothing recorded. This does not mean none." |
-| Request failed, or permission not given | "Allergies unknown. Could not be checked." |
-| The record states no known allergies | That statement, marked "As recorded by the hospital" |
-| The record says none known and also lists an allergy | The allergy, with a warning in the app |
-| The patient hides an alert | "Some alerts are hidden" |
+| The patient chose not to share a section | "Not shared with you" (FHIR `withheld`) |
+| Nothing recorded, or it could not be loaded | "Not known. This does not mean there are none." (FHIR `unavailable`) |
+| The record states no known allergies | That statement |
+| Anything is shared | "This is what Rosa chose to share. It may not be everything." |
 
-Alerts always appear in the same order, with a symbol and words, so they do not rely on colour alone. The card also says that a prescription on file does not mean it was taken today.
+The patient is told if information fails to load, if a permission was not given, if the record contradicts itself, or if they leave out an allergy. The patient's preview and the helper's page use the same code, so they match.
 
 ## Requirement 5: Responsible development
 
 **Synthetic data:** all patients are fictional. Rosa Testwell was written for this project.
 
-**Secret protection:** the repository has no passwords, tokens, or client secrets. The access token stays in the browser tab's session storage, and signing out clears it. The code that turns off a QR code is kept in the browser that made the card, and the encryption key is never stored.
+**Privacy:** each shared file holds only the chosen items, the patient's name, and their birth year. Fields such as the reason for a prescription are removed, since they could reveal a condition the patient chose to hide.
+
+**Secret protection:** the repository has no passwords, tokens, or client secrets. The access token stays in the browser tab's session storage, and signing out clears it. The browser that made a link keeps the helper's name and a token that can turn the link off. The 4-digit code and the encryption key are not saved.
 
 **Limitations:**
 
-- Medications are matched by name, so an unlisted brand or a misspelling is missed. The groups have not been reviewed by a clinician.
-- The app cannot tell how long someone has taken a steroid, or whether any medication is being taken.
-- The saved image does not update. The words stay visible after the QR code is turned off or expires.
-- The QR code has no PIN, because an unconscious patient cannot give one. Anyone who scans it can read the summary.
-- The summary is hosted on a public demo server, which is not suitable for real data.
-- Up to 200 records of each type are loaded. The app says so if there are more.
-- The summary has not been formally validated against the IPS profiles.
+- A shared summary is a snapshot. It does not update when the record changes, so the patient needs to share again.
+- Turning off a link stops it from being opened again. It cannot erase a page that is already open, a screenshot, or something a helper remembers.
+- A medicine can hint at a hidden condition (e.g., insulin and diabetes).
+- Links can only be turned off from the browser that made them. Otherwise, they end on their end date.
+- A 4-digit code relies on the host limiting wrong guesses. The summaries are on a public demo host, which is not suitable for real data.
+- Medicine notes are matched by name and have not been reviewed by a clinician.
+- The app has not been tested with older adults, and the summary has not been formally validated against the IPS profiles.
 
 ## Requirement 6: "Kill the Clipboard" feature
 
-**What it shares:** current problems, allergies, and medications, as an International Patient Summary (IPS).
+**What it shares:** the medicines, allergies, and health conditions the patient picks, as a patient summary based on the International Patient Summary (IPS).
 
-**How it works:** the browser builds the IPS as a FHIR document, encrypts it with a new 256-bit key, and uploads only the encrypted file. The file's address and key go into a SMART Health Link, which becomes the QR code. The host never receives the key. The code is in `health-link.js`.
+**How it works:** the browser builds a FHIR document, encrypts it with a new 256-bit key, and uploads only the encrypted file. The file's address and key go into a SMART Health Link, which is sent as a link or shown as a QR code. The host never receives the key, and it asks for the code before releasing the file. The code is in `summary.js` and `health-link.js`.
 
-**How it reduces repeated entry:** the same QR code works at a check-in desk, so the patient does not need to list 12 medications from memory.
+**How it reduces repeated entry:** a daughter at an appointment or a new home care worker can open the current list, so nobody has to rewrite or recite it.
 
-**What works now:** making, scanning, expiring, and turning off a link.
+**What works now:** making, scanning, opening, changing, expiring, and turning off a link.
 
-**Planned:** a responder view designed for this app, and clinical review of the medication groups.
+**Planned:** summaries that update on their own, a record of who opened each link, and testing with older adults and caregivers.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `launch.html` | Starts SMART authorization |
-| `index.html`, `app.js`, `style.css` | The page, the patient's choices, and completing authorization |
+| `index.html`, `app.js`, `style.css` | The patient's page, and completing authorization |
 | `record.js` | Reads and sorts the FHIR record |
-| `medication-groups.js` | The four alert groups and their sources |
-| `card.js` | Draws the lock screen image |
-| `health-link.js` | Builds the IPS and the SMART Health Link |
-| `off.html` | Turns off a QR code from another device |
+| `summary.js` | Builds and displays what one helper sees |
+| `health-link.js` | Encrypts, shares, opens, and turns off links |
+| `view.html` | The helper's page |
+| `medication-groups.js` | Medicines worth knowing about, and their sources |
 | `launch/launch.html` | Chooses another sandbox patient |
 | `test-data/demo-patient.json` | The fictional demo patient |
 

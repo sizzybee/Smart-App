@@ -3,94 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rescue Card</title>
+  <title>Care Circle</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bar"><span>Rescue Card</span><a href="./" id="sign-out" hidden>Sign out</a></div>
+  <div class="bar"><span>Care Circle</span><a href="./" id="sign-out" hidden>Sign out</a></div>
 
   <div id="signed-out">
-    <div class="intro"><div>
-      <h1>Your medications, in a responder’s words</h1>
-      <p>Cars carry a rescue sheet so crews know what matters before they start cutting. Rescue Card makes one for you, from your health record, for your phone's lock screen.</p>
-      <div class="actions">
-        <a class="button" href="launch.html?patient=rescue-card-demo-patient">Sign in as the demo patient</a>
-        <a href="launch/launch.html">Choose another sandbox patient</a>
+    <div class="hero"><div>
+      <div>
+        <h1>Let people help without giving them your password</h1>
+        <p>Your daughter, your neighbour, and your home care worker don’t all need to see the same things. Choose what each one sees, and turn it off whenever you like.</p>
+        <div class="actions">
+          <a class="button" href="launch.html?patient=rescue-card-demo-patient">Sign in as Rosa, the demo patient</a>
+          <a href="launch/launch.html">Choose another patient</a>
+        </div>
       </div>
+      <svg id="example" class="rings" viewBox="0 0 400 400" role="img" aria-label="Example circle: you in the middle, with Priya closest, then Dana, then Mr. Lee"></svg>
     </div></div>
-    <main>
-      <p>This is a student prototype. Every patient in it is fictional. Do not enter real health information or use it in a real emergency.</p>
-    </main>
+    <main class="wrap" style="padding-top:1.5rem"><p class="quiet">Student prototype. Every patient is fictional. Do not enter real health information.</p></main>
   </div>
 
   <main id="loading" class="narrow" hidden><p>Loading the health record…</p></main>
-  <main id="error" class="narrow" hidden><h1>The record did not open</h1><p id="error-text" class="error" role="alert"></p><p><a href="launch.html">Sign in again</a></p></main>
+  <main id="error" class="narrow" hidden><h1>The record did not open</h1><p id="error-text" class="error" role="alert"></p><p><a href="./">Start again</a></p></main>
 
-  <main id="app" hidden>
-    <div class="work">
+  <div id="app" hidden>
+    <div class="hero"><div>
       <div>
-        <section>
-          <h2>Choose what your lock screen shows</h2>
-          <p>Anyone who picks up your phone can read these. If you hide an alert, the card says something is hidden.</p>
-          <div id="warnings"></div>
-          <fieldset id="who"><legend>You</legend></fieldset>
-          <fieldset id="allergies"><legend>Allergies</legend></fieldset>
-          <fieldset id="alerts"><legend>Medication alerts</legend></fieldset>
-          <fieldset id="conditions"><legend>Conditions (up to 3)</legend></fieldset>
-        </section>
+        <h1 id="greeting"></h1>
+        <p id="circle-text"></p>
+        <div class="actions"><a class="button" href="#add">Add someone</a></div>
+      </div>
+      <svg id="rings" class="rings" viewBox="0 0 400 400" role="img" aria-labelledby="circle-text"></svg>
+    </div></div>
 
-        <section>
-          <h2>Make the card</h2>
-          <label class="field">Phone
-            <select id="phone"></select>
+    <main class="wrap">
+      <div id="ready" class="ready" tabindex="-1" hidden>
+        <h2 id="ready-title"></h2>
+        <p>They need two things: the link and this code. Tell them the code by phone or in person, not in the same message.</p>
+        <p class="code" id="new-code"></p>
+        <div class="actions"><button id="send" type="button">Send the link</button><a id="open-link" target="_blank" rel="noopener">See it as they will</a></div>
+        <p id="send-status" role="status"></p>
+        <p>If they are with you, they can scan this with their phone camera:</p>
+        <div id="qr"></div>
+        <p class="quiet" style="margin-top:1rem">Write the code down now. For safety, this page won’t show the code or link again.</p>
+      </div>
+
+      <section id="people-section" hidden style="margin-top:2.5rem">
+        <h2>Who can see your information</h2>
+        <ul id="people" class="people"></ul>
+        <p id="people-status" role="status"></p>
+      </section>
+
+      <div id="add" class="share">
+        <form id="form" novalidate>
+          <h2 id="form-title">Add someone</h2>
+          <div id="warnings"></div>
+          <label class="field">Their name
+            <input id="name" type="text" autocomplete="off" maxlength="40">
           </label>
-          <label class="field">Best before
-            <select id="best-before">
-              <option value="30">30 days from today</option>
-              <option value="90" selected>90 days from today</option>
-              <option value="180">180 days from today</option>
+          <fieldset id="roles"><legend>Who are they to you?</legend></fieldset>
+          <fieldset>
+            <legend>What can they see?</legend>
+            <p class="quiet">We ticked a starting point. Open each list to change it.</p>
+            <div id="lists"></div>
+            <p id="allergy-warning" class="note" hidden>You left out an allergy. Someone helping you in an emergency would not know about it.</p>
+          </fieldset>
+          <label class="field">For how long?
+            <select id="days">
+              <option value="1">1 day</option>
+              <option value="7">1 week</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
             </select>
           </label>
-          <p class="note">The QR code opens your whole emergency summary, including anything you hid above. There is no PIN, because you may not be able to give one. It stops working on the best-before date.</p>
           <div class="actions">
-            <button id="make" type="button">Make my card</button>
-            <button id="save" type="button" class="plain" hidden>Save card image</button>
+            <button id="share" type="submit">Share</button>
+            <button id="cancel" type="button" class="plain" hidden>Cancel change</button>
           </div>
           <p id="status" role="status"></p>
-        </section>
-
-        <section id="active" hidden>
-          <h2>If you lose your phone</h2>
-          <p id="active-text"></p>
-          <div class="actions"><button id="turn-off" type="button" class="danger">Turn off my QR code</button></div>
-          <p id="off-status" role="status"></p>
-          <div id="off-link-box">
-            <p>If this phone is the one you lose, you will need this link. Send it to someone you trust. It can turn the QR code off, but cannot open your summary.</p>
-            <textarea id="off-link" readonly aria-label="Turn-off link"></textarea>
-          </div>
-        </section>
-
-        <section>
-          <h2>What your record says</h2>
-          <p class="quiet">This is what the hospital has on file. A prescription on file does not prove it is being taken.</p>
-          <div id="record"></div>
-        </section>
+        </form>
+        <aside class="preview" aria-label="Preview">
+          <p class="about" id="preview-title"></p>
+          <div id="preview"></div>
+        </aside>
       </div>
-
-      <div class="preview">
-        <h2>Lock screen</h2>
-        <img id="card-image" alt="">
-        <p class="quiet">The top stays empty for the clock.</p>
-      </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script src="medication-groups.js"></script>
   <script src="record.js"></script>
+  <script src="summary.js"></script>
   <script src="health-link.js"></script>
-  <script src="card.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

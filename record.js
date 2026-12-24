@@ -76,6 +76,8 @@ function sortAllergies(part) {
     else part.current.push(item);
   });
   part.current = uniqueByName(part.current).sort(function (a, b) { return b.high - a.high; });
+  // A recorded "no known allergies" is worth sharing when nothing else is listed.
+  if (!part.current.length) { part.current = part.noneKnown; part.noneKnown = []; }
   // The record says both "none known" and names an allergy.
   part.conflict = part.current.length > 0 && part.noneKnown.length > 0;
   return part;
@@ -92,10 +94,6 @@ function sortMedications(part) {
     (m.status === "active" ? part.current : part.past).push(item);
   });
   part.current = uniqueByName(part.current);
-  // One alert per group, in a fixed order, so the card always reads the same way.
-  part.alerts = MEDICATION_GROUPS.map(function (group) {
-    return { group: group, items: part.current.filter(function (i) { return i.group === group; }) };
-  }).filter(function (alert) { return alert.items.length; });
   return part;
 }
 

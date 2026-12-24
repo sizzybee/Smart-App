@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Shared with you | Care Circle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bar"><span>Care Circle</span></div>
+  <main class="narrow">
+    <form id="ask">
+      <h1>Someone shared health information with you</h1>
+      <label class="field" for="code">Enter the 4-digit code they gave you</label>
+      <input id="code" class="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
+      <div class="actions" style="margin-top:1rem"><button id="open" type="submit">Open</button></div>
+      <p id="message" role="status" style="margin-top:1rem"></p>
+    </form>
+    <div id="summary"></div>
+    <p id="footer" class="quiet" style="margin-top:2rem" hidden></p>
+  </main>
+  <script src="medication-groups.js"></script>
+  <script src="record.js"></script>
+  <script src="summary.js"></script>
+  <script src="health-link.js"></script>
+  <script>
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      var tries = 0;
+      var MESSAGES = {
+        code: "That code did not match. Check it with the person who shared this.",
+        ended: "This link has ended or was turned off. Ask the person who shared it for a new one.",
+        broken: "This link is incomplete. Open the whole link again.",
+        host: "The page could not be reached. Try again in a minute."
+      };
+      el("ask").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var code = el("code").value.trim();
+        if (!/^\d{4}$/.test(code)) { el("message").textContent = "Enter all 4 digits."; return; }
+        el("open").disabled = true; el("message").className = ""; el("message").textContent = "Opening…";
+        try {
+          // The part after # holds the key. Browsers never send it to the web server.
+          var opened = await openHealthLink(location.hash, code);
+          el("ask").hidden = true;
+          showSummary(opened.summary, el("summary"));
+          el("footer").hidden = false;
+          el("footer").textContent = (opened.until ? "You can open this until " + longDate(opened.until) + ", unless it is turned off sooner. " : "") + "In an emergency, call 911.";
+        } catch (error) {
+          if (error.kind === "code") tries++;
+          el("message").className = "error";
+          el("message").textContent = MESSAGES[error.kind] || MESSAGES.host;
+          // Stops before the host's own limit of 5 wrong codes.
+          if (tries >= 3) { el("message").textContent = "Too many wrong codes. Ask the person who shared this for a new link."; return; }
+          el("open").disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

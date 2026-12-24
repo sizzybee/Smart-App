@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | Rescue Card</title>
+  <title>Sign in | Care Circle</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
     <h1>Opening sign-in</h1>
     <p>You are leaving this page for the SMART sandbox. It sends you back here after you approve access.</p>
     <p id="error" class="error" role="alert"></p>
-    <p><a href="./">Back to Rescue Card</a></p>
+    <p><a href="./">Back to Care Circle</a></p>
   </main>
   <script>
     // STANDALONE PATIENT LAUNCH
@@ -45,7 +45,7 @@
       // Names this app to the server. It is public: not a password or a token.
       clientId: "my_web_app",
 
-      // Least privilege: read only, and only the four resources the card uses.
+      // Least privilege: read only, and only the four resources the app uses.
       // launch/patient asks the server to tell us which patient this is.
       scope: [
         "launch/patient",
