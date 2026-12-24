@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a patient | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <title>Choose a patient | Care Circle</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
     button { font: inherit; padding: 0.5rem 0.9rem; }
@@ -18,7 +17,7 @@
     <p><button id="browse" type="button">Browse patients</button></p>
     <p id="status"></p>
     <p id="error" class="error"></p>
-    <p><a href="./">Back to the app</a></p>
+    <p><a href="../">Back to the app</a></p>
   </main>
   <script>
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
@@ -87,27 +86,9 @@
         .then(function () { authorize(patientId); });
     }
 
+    // Sign-in itself lives in one place: ../launch.html.
     function authorize(patientId) {
-      // Slot 2 is the patient id. Slot 5 (the 1) is skip_login, so the sandbox
-      // does not show its 10-person dropdown.
-      var launchOptions = [
-        3, patientId, "", "AUTO",
-        1, 0, 0,
-        "", "", "", "", "", "", "",
-        0, 1, ""
-      ];
-      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-        + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-        + "/fhir";
-
-      FHIR.oauth2.authorize({
-        clientId: "my_web_app",
-        scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-        redirectUri: "index.html",
-        iss: sandboxIss
-      }).catch(function (error) {
-        showError(error.message || String(error));
-      });
+      location.href = "../launch.html?patient=" + encodeURIComponent(patientId);
     }
 
     function formatName(patient) {
