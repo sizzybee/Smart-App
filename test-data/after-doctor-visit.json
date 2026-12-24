@@ -1,0 +1,111 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-1",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-1",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            }
+          ],
+          "text": "Warfarin 2.5 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-12-24",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-1"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-7",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-7",
+        "status": "stopped",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "4603",
+              "display": "furosemide"
+            }
+          ],
+          "text": "Furosemide 20 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-7"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-14",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-14",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "17767",
+              "display": "amlodipine"
+            }
+          ],
+          "text": "Amlodipine 5 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-12-24",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-14"
+      }
+    }
+  ]
+}
