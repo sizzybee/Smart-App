@@ -3,46 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <title>Sign in | Rescue Card</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+  <main class="narrow">
+    <h1>Opening sign-in</h1>
+    <p>You are leaving this page for the SMART sandbox. It sends you back here after you approve access.</p>
+    <p id="error" class="error" role="alert"></p>
+    <p><a href="./">Back to Rescue Card</a></p>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
+    // STANDALONE PATIENT LAUNCH
+    // The app starts on its own, not from inside an EHR. This is the only
+    // place in the project where authorization begins.
+
+    // Optional: launch.html?patient=ID signs in as one chosen sandbox patient.
+    var chosenPatient = new URLSearchParams(location.search).get("patient") || "";
+
+    // Settings for the SMART Health IT sandbox, in the order it expects.
+    // 3 = patient standalone launch. Slot 2 = patient id.
+    // Slot 5 = skip the sandbox login list when a patient is already chosen.
     var launchOptions = [
-      3, "", "", "AUTO",
-      0, 0, 0,
+      3, chosenPatient, "", "AUTO",
+      chosenPatient ? 1 : 0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
     ];
 
+    // iss = the FHIR server base URL. The library adds
+    // /.well-known/smart-configuration to it to find the authorization and
+    // token addresses.
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
+    // authorize() sends the browser to the authorization server. It also adds
+    // PKCE by default when the server supports it, which this sandbox does.
     FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
+      // Names this app to the server. It is public: not a password or a token.
       clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
+
+      // Least privilege: read only, and only the four resources the card uses.
+      // launch/patient asks the server to tell us which patient this is.
+      scope: [
+        "launch/patient",
+        "patient/Patient.read",
+        "patient/AllergyIntolerance.read",
+        "patient/MedicationRequest.read",
+        "patient/Condition.read"
+      ].join(" "),
+
+      // Where the browser returns with the authorization code. It becomes the
+      // full GitHub Pages address, and must match what the server has on file.
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+      document.querySelector("h1").textContent = "Sign-in could not start";
+      document.getElementById("error").textContent =
+        "The sandbox did not respond. Check your connection and try again. (" + (error.message || error) + ")";
     });
   </script>
 </body>

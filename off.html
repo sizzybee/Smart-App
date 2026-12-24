@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Turn off a Rescue Card</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="narrow">
+    <h1>Turn off a Rescue Card</h1>
+    <p>Use this if the phone with the card is lost or stolen. The QR code stops working for everyone, and cannot be turned back on here.</p>
+    <p><button id="off" type="button" class="danger">Turn off the QR code</button></p>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="health-link.js"></script>
+  <script>
+    // The part after # is never sent to the web server that hosts this page.
+    var parts = location.hash.slice(1).split(".");
+    var button = document.getElementById("off"), message = document.getElementById("status");
+    if (parts.length !== 2) { button.disabled = true; message.textContent = "This link is incomplete. Copy the whole turn-off link and open it again."; }
+    button.addEventListener("click", function () {
+      button.disabled = true; message.textContent = "Turning off…";
+      turnOffLink(parts[0], parts[1]).then(function () {
+        message.textContent = "The QR code is off.";
+      }).catch(function (error) {
+        button.disabled = false; message.className = "error"; message.textContent = "It was not turned off. " + (error.message || error);
+      });
+    });
+  </script>
+</body>
+</html>
