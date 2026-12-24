@@ -1,0 +1,991 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Patient/rescue-card-demo-patient",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "rescue-card-demo-patient",
+        "name": [
+          {
+            "use": "official",
+            "family": "Testwell",
+            "given": [
+              "Rosa"
+            ]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1945-03-12",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Patient/rescue-card-demo-patient"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/AllergyIntolerance/rescue-card-demo-patient-allergy-1",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "rescue-card-demo-patient-allergy-1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "764146007",
+              "display": "Penicillin"
+            }
+          ],
+          "text": "Penicillin"
+        },
+        "patient": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AllergyIntolerance/rescue-card-demo-patient-allergy-1"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/AllergyIntolerance/rescue-card-demo-patient-allergy-2",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "rescue-card-demo-patient-allergy-2",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "environment"
+        ],
+        "criticality": "low",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "111088007",
+              "display": "Latex (substance)"
+            }
+          ],
+          "text": "Latex"
+        },
+        "patient": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AllergyIntolerance/rescue-card-demo-patient-allergy-2"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/AllergyIntolerance/rescue-card-demo-patient-allergy-3",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "rescue-card-demo-patient-allergy-3",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "inactive"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "low",
+        "code": {
+          "text": "Sulfonamide antibiotics"
+        },
+        "patient": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "AllergyIntolerance/rescue-card-demo-patient-allergy-3"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-1",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "49436004",
+              "display": "Atrial fibrillation"
+            }
+          ],
+          "text": "Atrial fibrillation"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-1"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-2",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-2",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Type 2 diabetes mellitus"
+            }
+          ],
+          "text": "Type 2 diabetes mellitus"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-2"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-3",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-3",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "65323003",
+              "display": "Polymyalgia rheumatica"
+            }
+          ],
+          "text": "Polymyalgia rheumatica"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-3"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-4",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-4",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "38341003",
+              "display": "Hypertension"
+            }
+          ],
+          "text": "Hypertension"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-4"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-5",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-5",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "resolved"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "233604007",
+              "display": "Pneumonia"
+            }
+          ],
+          "text": "Pneumonia"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-5"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-1",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-1",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "11289",
+              "display": "warfarin"
+            }
+          ],
+          "text": "Warfarin 5 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-1"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-2",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-2",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "274783",
+              "display": "insulin glargine"
+            }
+          ],
+          "text": "Insulin glargine 100 units/mL"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-2"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-3",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-3",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "8640",
+              "display": "prednisone"
+            }
+          ],
+          "text": "Prednisone 7.5 mg daily"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-3"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-4",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-4",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "6918",
+              "display": "metoprolol"
+            }
+          ],
+          "text": "Metoprolol 50 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-4"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-5",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-5",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "6809",
+              "display": "metformin"
+            }
+          ],
+          "text": "Metformin 500 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-5"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-6",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-6",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "83367",
+              "display": "atorvastatin"
+            }
+          ],
+          "text": "Atorvastatin 40 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-6"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-7",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-7",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "4603",
+              "display": "furosemide"
+            }
+          ],
+          "text": "Furosemide 20 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-7"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-8",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-8",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "29046",
+              "display": "lisinopril"
+            }
+          ],
+          "text": "Lisinopril 10 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-8"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-9",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-9",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "10582",
+              "display": "levothyroxine"
+            }
+          ],
+          "text": "Levothyroxine 75 mcg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-9"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-10",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-10",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "7646",
+              "display": "omeprazole"
+            }
+          ],
+          "text": "Omeprazole 20 mg capsule"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-10"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-11",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-11",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "8591",
+              "display": "potassium chloride"
+            }
+          ],
+          "text": "Potassium chloride 20 mEq tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-11"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-12",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-12",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "11253",
+              "display": "vitamin D"
+            }
+          ],
+          "text": "Vitamin D 1000 units"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-11-16",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-12"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/MedicationRequest/rescue-card-demo-patient-medication-13",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "rescue-card-demo-patient-medication-13",
+        "status": "stopped",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "4815",
+              "display": "glyburide"
+            }
+          ],
+          "text": "Glyburide 5 mg tablet"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "authoredOn": "2026-02-10",
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "MedicationRequest/rescue-card-demo-patient-medication-13"
+      }
+    },
+    {
+      "fullUrl": "https://r4.smarthealthit.org/Condition/rescue-card-demo-patient-condition-6",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "rescue-card-demo-patient-condition-6",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "165232002",
+              "display": "Urinary incontinence"
+            }
+          ],
+          "text": "Urinary incontinence"
+        },
+        "subject": {
+          "reference": "Patient/rescue-card-demo-patient"
+        },
+        "meta": {
+          "tag": [
+            {
+              "system": "https://sizzybee.github.io/Smart-App",
+              "code": "synthetic-demo"
+            }
+          ]
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Condition/rescue-card-demo-patient-condition-6"
+      }
+    }
+  ]
+}
